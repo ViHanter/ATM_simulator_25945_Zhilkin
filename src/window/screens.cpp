@@ -35,7 +35,7 @@ StartMenuScreen::StartMenuScreen(AppContext& ctx) : ctx_(ctx) {
             break;
             case 3:
             // Начать работу
-            if (ctx_.isLog) {
+            if (ctx_.atm.isLogged()) {
                 ctx_.go_main_menu();
             } else ctx_.error_log = "Вы не авторизованы.";
             break;
@@ -90,12 +90,12 @@ StartMenuScreen::StartMenuScreen(AppContext& ctx) : ctx_(ctx) {
     ctx_.reset_on_start_menu.push_back([this]{ start_selected_opt = 0; });
 
     renderer_ = Renderer(start_menu_container_, [&] {
-        std::string login_status = ctx_.isLog ? ctx_.account.GetName() : "неавторизован";
+        std::string login_status = ctx_.atm.isLogged() ? ctx_.account.GetName() : "неавторизован";
         std::string error_status = ctx_.error_log != "" ? ctx_.error_log : "ничего";
 
         return window(text("VICTOR ATM - main menu"), vbox({
             separator(),
-            text("Аккаунт: " + login_status) | color(ctx_.isLog ? Color::Green : Color::Red),
+            text("Аккаунт: " + login_status) | color(ctx_.atm.isLogged() ? Color::Green : Color::Red),
             text("\nВыберите действие: ") | bold,
             separator(),
             start_menu_->Render(),
@@ -152,7 +152,6 @@ LoginScreen::LoginScreen(AppContext& ctx) : ctx_(ctx) {
             if (ctx_.account.dbLogin(ctx_.db, ctx_.login, ctx_.password)) {
                 ctx_.reset_inserted_card();
                 ctx_.atm.log(ctx_.account, ctx_.password);
-                ctx_.isLog = true;
                 ctx_.error_log = "";
 
                 ctx_.password = "";
@@ -254,7 +253,6 @@ RegisterScreen::RegisterScreen(AppContext& ctx) : ctx_(ctx) {
                 ctx_.reset_inserted_card();
                 ctx_.atm.log(ctx_.account, ctx_.password);
 
-                ctx_.isLog = true;
                 ctx_.error_log = "";
 
                 ctx_.login = "";
@@ -306,7 +304,7 @@ RegisterScreen::RegisterScreen(AppContext& ctx) : ctx_(ctx) {
 // =====================
 
 InformationScreen::InformationScreen(AppContext& ctx) : ctx_(ctx) {
-    if (ctx_.isLog) auto infromation = text(
+    if (ctx_.atm.isLogged()) auto infromation = text(
         "Профиль: " + ctx_.account.GetName() + "\n"
         "Версия: 0.3\n"
         "Это супер-мега крутой банкомат Виктора, который может много чего");
@@ -323,10 +321,10 @@ InformationScreen::InformationScreen(AppContext& ctx) : ctx_(ctx) {
     });
 
     renderer_ = Renderer(info_container_, [&, back_to_menu_btn_inf]{
-        std::string login_status = ctx_.isLog ? ctx_.account.GetName() : "неавторизован";
+        std::string login_status = ctx_.atm.isLogged() ? ctx_.account.GetName() : "неавторизован";
         return window(text("Information"), vbox({
             separator(),
-            text("Login: " + login_status) | color(ctx_.isLog ? Color::Green : Color::Red),
+            text("Login: " + login_status) | color(ctx_.atm.isLogged() ? Color::Green : Color::Red),
             text("Vesion: 0.3") | color(ctx_.main_color),
             text("Это супер-мега-крутой банкомат Виктора, да-да") | color(ctx_.main_color),
             separator(),
@@ -436,7 +434,7 @@ MainMenuScreen::MainMenuScreen(AppContext& ctx, StartMenuScreen& start_menu_scre
             text("Сегодня " + ctx_.today) | color(ctx_.main_color),
             separator(),
             text("Ваши карты: " + ctx_.account.getCard_list()) | color(ctx_.account.isCard_listNull() ? Color::Red : ctx_.main_color),
-            text("Купюры: " + ctx_.account.getMoneyBagList()) | color(ctx_.main_color),
+            text("Купюры: " + ctx_.account.getWallet().list()) | color(ctx_.main_color),
             separator(),
             text("Карта: " + card_num) | color(ctx_.atm.checkCardInsert() ? Color::Green : Color::Red),
             text("Баланс: " + balance) | color(ctx_.atm.checkCardInsert() ? Color::Green : Color::Red),
@@ -683,7 +681,7 @@ TopupWithdrawScreen::TopupWithdrawScreen(AppContext& ctx) : ctx_(ctx) {
             case 5: type_money = 2000; break;
             case 6: type_money = 5000; break;
         }
-        int in_wallet = ctx_.account.get_banknote_cnt(type_money);
+        int in_wallet = ctx_.account.getWallet().count(type_money);
         int already = ctx_.atm.get_banknote_cnt(type_money);
 
         if (already >= in_wallet) {
@@ -875,7 +873,7 @@ TopupWithdrawScreen::TopupWithdrawScreen(AppContext& ctx) : ctx_(ctx) {
             separator(),
             text("Карта: " + card_num) | color(ctx_.atm.checkCardInsert() ? Color::Green : Color::Red),
             text("Баланс: " + balance) | color(ctx_.atm.checkCardInsert() ? Color::Green : Color::Red),
-            text("Купюры аккаунта: " + ctx_.account.getMoneyBagList()) | color(ctx_.main_color),
+            text("Купюры аккаунта: " + ctx_.account.getWallet().list()) | color(ctx_.main_color),
             separator(),
             topup_withdrew_choose_->Render(),
             separator(),

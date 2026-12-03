@@ -7,11 +7,17 @@
 
 #include "app_context.h"
 
+class AppScreen {
+    public:
+        virtual ~AppScreen() = default;
+        virtual ftxui::Component renderer() const = 0;
+};
+
 // Экран 0: стартовое меню
-class StartMenuScreen {
+class StartMenuScreen : public AppScreen {
     public:
         explicit StartMenuScreen(AppContext& ctx);
-        ftxui::Component renderer() const {return renderer_;}
+        ftxui::Component renderer() const override {return renderer_;}
 
         int start_selected_opt = 0; // нужен MainMenuScreen (хоткей)
     private:
@@ -25,10 +31,10 @@ class StartMenuScreen {
 };
 
 // Экран 1: вход в систему
-class LoginScreen {
+class LoginScreen : public AppScreen {
     public:
         explicit LoginScreen(AppContext& ctx);
-        ftxui::Component renderer() const {return renderer_;}
+        ftxui::Component renderer() const override {return renderer_;}
     private:
         AppContext& ctx_;
 
@@ -41,10 +47,10 @@ class LoginScreen {
 };
 
 // Экран 2: регистрация
-class RegisterScreen {
+class RegisterScreen : public AppScreen {
     public:
         explicit RegisterScreen(AppContext& ctx);
-        ftxui::Component renderer() const {return renderer_;}
+        ftxui::Component renderer() const override {return renderer_;}
     private:
         AppContext& ctx_;
 
@@ -59,10 +65,10 @@ class RegisterScreen {
 };
 
 // Экран 3: информация
-class InformationScreen {
+class InformationScreen : public AppScreen {
     public:
         explicit InformationScreen(AppContext& ctx);
-        ftxui::Component renderer() const {return renderer_;}
+        ftxui::Component renderer() const override {return renderer_;}
     private:
         AppContext& ctx_;
 
@@ -71,10 +77,10 @@ class InformationScreen {
 };
 
 // Экран 4: главное меню банкомата
-class MainMenuScreen {
+class MainMenuScreen : public AppScreen {
     public:
         MainMenuScreen(AppContext& ctx, StartMenuScreen& start_menu_screen);
-        ftxui::Component renderer() const {return renderer_;}
+        ftxui::Component renderer() const override {return renderer_;}
     private:
         AppContext& ctx_;
         StartMenuScreen& start_menu_screen_;
@@ -90,10 +96,10 @@ class MainMenuScreen {
 };
 
 // Экран 5: регистрация карты
-class RegCardScreen {
+class RegCardScreen : public AppScreen {
     public:
         explicit RegCardScreen(AppContext& ctx);
-        ftxui::Component renderer() const {return renderer_;}
+        ftxui::Component renderer() const override {return renderer_;}
     private:
         AppContext& ctx_;
 
@@ -112,10 +118,10 @@ class RegCardScreen {
 };
 
 // Экран 6: вставка карты
-class CardInsertScreen {
+class CardInsertScreen : public AppScreen {
     public:
         explicit CardInsertScreen(AppContext& ctx);
-        ftxui::Component renderer() const {return renderer_;}
+        ftxui::Component renderer() const override {return renderer_;}
     private:
         AppContext& ctx_;
 
@@ -132,10 +138,10 @@ class CardInsertScreen {
 };
 
 // Экран 7: пополнение / снятие денег
-class TopupWithdrawScreen {
+class TopupWithdrawScreen : public AppScreen {
     public:
         explicit TopupWithdrawScreen(AppContext& ctx);
-        ftxui::Component renderer() const {return renderer_;}
+        ftxui::Component renderer() const override {return renderer_;}
     private:
         AppContext& ctx_;
 
@@ -158,10 +164,10 @@ class TopupWithdrawScreen {
 };
 
 // Экран 8: история операций
-class HistoryScreen {
+class HistoryScreen : public AppScreen {
     public:
         explicit HistoryScreen(AppContext& ctx);
-        ftxui::Component renderer() const {return renderer_;}
+        ftxui::Component renderer() const override {return renderer_;}
     private:
         AppContext& ctx_;
 

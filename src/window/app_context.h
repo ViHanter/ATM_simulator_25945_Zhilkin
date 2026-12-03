@@ -36,7 +36,6 @@ struct AppContext {
 
     std::string login;
     std::string password;
-    bool isLog = false;
     long long transaction = 0;
     std::string reject_banknotes = "";
 

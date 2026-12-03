@@ -3,34 +3,33 @@
 #include "app_context.h"
 #include "screens.h"
 
+#include <memory>
+
 int main(){
     using namespace ftxui;
     std::system("clear");
 
     AppContext ctx;
 
-    // экраны в порядке active_screen: 0..7
-    StartMenuScreen start_menu_screen(ctx);
-    LoginScreen login_screen(ctx);
-    RegisterScreen register_screen(ctx);
-    InformationScreen information_screen(ctx);
-    MainMenuScreen main_menu_screen(ctx, start_menu_screen);
-    RegCardScreen reg_card_screen(ctx);
-    CardInsertScreen card_insert_screen(ctx);
-    TopupWithdrawScreen topup_withdrew_screen(ctx);
-    HistoryScreen history_screen(ctx);
+    std::vector<std::unique_ptr<AppScreen>> screens;
+    auto start_menu_screen = std::make_unique<StartMenuScreen>(ctx);
+    StartMenuScreen& start_menu_ref = *start_menu_screen;
+    screens.push_back(std::move(start_menu_screen));
+    screens.push_back(std::make_unique<LoginScreen>(ctx));
+    screens.push_back(std::make_unique<RegisterScreen>(ctx));
+    screens.push_back(std::make_unique<InformationScreen>(ctx));
+    screens.push_back(std::make_unique<MainMenuScreen>(ctx, start_menu_ref));
+    screens.push_back(std::make_unique<RegCardScreen>(ctx));
+    screens.push_back(std::make_unique<CardInsertScreen>(ctx));
+    screens.push_back(std::make_unique<TopupWithdrawScreen>(ctx));
+    screens.push_back(std::make_unique<HistoryScreen>(ctx));
 
-    auto main_tabs = Container::Tab({
-        start_menu_screen.renderer(),
-        login_screen.renderer(),
-        register_screen.renderer(),
-        information_screen.renderer(),
-        main_menu_screen.renderer(),
-        reg_card_screen.renderer(),
-        card_insert_screen.renderer(),
-        topup_withdrew_screen.renderer(),
-        history_screen.renderer()
-    },&ctx.active_screen);
+    std::vector<Component> tabs;
+    for (const auto& screen : screens) {
+        tabs.push_back(screen->renderer());
+    }
+
+    auto main_tabs = Container::Tab(tabs, &ctx.active_screen);
 
     ctx.screen.Loop(main_tabs);
     std::system("clear");

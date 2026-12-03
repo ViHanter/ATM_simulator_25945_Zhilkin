@@ -6,6 +6,7 @@
 #include <iostream>
 #include <map>
 #include "card.h"
+#include "cash_storage.h"
 
 class Database;
 
@@ -23,7 +24,7 @@ class Account{
         std::map<std::string,Card> card_list;
         std::string name;
         bool registred = false;
-        std::map<int,int> money_bag;
+        Wallet wallet;
         int db_id_ = -1;
     
     public:
@@ -34,7 +35,7 @@ class Account{
             const std::string& password_);
         void addCard(Card& card);
         void printInfo();
-        std::string GetPass();
+        bool checkPassword(const std::string& pass) const { return password == pass; }
         std::string GetName();
         bool isRegistred(){return registred;}
         void reset();
@@ -57,10 +58,6 @@ class Account{
         Card regNewCard(BankName Bankname_,std::string& data_ ,std::string& pincode_);
         bool isCard_listNull() {return card_list.size() == 0;}
 
-
-        void init_money_bag();
-        int get_banknote_cnt(int type_money);
-        void take_banknotes(int type_money, int cnt_banknotes);
-        void add_banknotes(int type_money, int cnt_banknotes);
-        std::string getMoneyBagList();
+        Wallet& getWallet() { return wallet; }
+        const Wallet& getWallet() const { return wallet; }
 };

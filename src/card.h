@@ -23,17 +23,18 @@ class Card {
 
         static std::mt19937& rng();
         static std::string generateDigits(int digitsCnt);
-    public:
-        void regCard(BankName           bank_,
-                     const std::string& data_,
-                     const std::string& pin_code_);
 
-        // восстановить карту из записи бд
+        friend class Account;
+
         void restore(const std::string& card_num_,
                      const std::string& bank_name_,
                      const std::string& cvv_,
                      const std::string& data_,
                      long long          balance_,
+                     const std::string& pin_code_);
+    public:
+        void regCard(BankName           bank_,
+                     const std::string& data_,
                      const std::string& pin_code_);
 
         const std::string& getCardNum() const { return card_num; }

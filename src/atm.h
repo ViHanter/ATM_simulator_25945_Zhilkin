@@ -2,6 +2,7 @@
 
 #include "card.h"
 #include "account.h"
+#include "cash_storage.h"
 #include <string>
 #include <iostream>
 #include <map>
@@ -24,21 +25,17 @@ class ATM {
         Account* account = nullptr;
         Card* card = nullptr;
 
-        bool isCardInsert = false;
-        bool isLog = false;
-        std::map<int,int> atm_money_bag;
+        AtmCashBox cashbox;
         std::map<int,int> transaction_map;
         std::map<int,int> transaction_error_map;
         std::map<int,int> dispensed_map;
-
-        void init_money_bag();
     public:
         ATM();
 
         int insertCard(Card& card_, const std::string& pin_code_);
         void eraseCard();
         void log(Account& account_, const std::string& pass);
-        bool checkCardInsert() {return isCardInsert;}
+        bool checkCardInsert() const {return card != nullptr;}
 
         long long getBalance();
         void getCard(Card &card_);
@@ -54,7 +51,6 @@ class ATM {
 
         // Снятие
         bool can_withdraw(long long money);
-        bool pick_banknotes(long long money, std::map<int,int>& out);
         WithdrawResult withdrew_transaction(long long money);
         void get_dispensed_banknotes(std::string& dispensed);
 

@@ -1,9 +1,7 @@
 #include "account.h"
 #include "db.h"
 
-Account::Account(){
-    init_money_bag();
-}
+Account::Account(){}
 
 void Account::reset(){
     password.clear();
@@ -11,17 +9,7 @@ void Account::reset(){
     card_list.clear();
     registred = false;
     db_id_ = -1;
-    init_money_bag();
-}
-
-void Account::init_money_bag(){
-    money_bag[50] = 5;
-    money_bag[100] = 5;
-    money_bag[200] = 5;
-    money_bag[500] = 5;
-    money_bag[1000] = 5;
-    money_bag[2000] = 5;
-    money_bag[5000] = 5;
+    wallet.reset();
 }
 void Account::regAccount(
     const std::string& name_,
@@ -38,16 +26,12 @@ void Account::addCard(Card& card){
 }
 void Account::printInfo(){
     std::cout << "Name: " << name << "\n"
-            << "Password: " << password << "\n"
             << "Card list: \n";
     if (card_list.size() != 0) {
         for (const auto&[card_num,card] : card_list){
             std::cout << card.getCardInfo() << "\n";
         }
     } else std::cout << "WTH, u're looser, bruh.\n";
-}
-std::string Account::GetPass(){
-    return password;
 }
 std::string Account::GetName(){
     return name;
@@ -75,26 +59,6 @@ Card Account::regNewCard(BankName Bankname_,std::string& data_ ,std::string& pin
     return new_card;
 }
 
-int Account::get_banknote_cnt(int type_money){
-    auto it = money_bag.find(type_money);
-    return it == money_bag.end() ? 0 : it->second;
-}
-void Account::take_banknotes(int type_money, int cnt_banknotes){
-    int cur = get_banknote_cnt(type_money);
-    money_bag[type_money] = (cur > cnt_banknotes) ? cur - cnt_banknotes : 0;
-}
-void Account::add_banknotes(int type_money, int cnt_banknotes){
-    money_bag[type_money] += cnt_banknotes;
-}
-std::string Account::getMoneyBagList(){
-    std::string result;
-    for (const auto&[type,cnt] : money_bag){
-        if (cnt > 0) result += std::to_string(type) + "x" + std::to_string(cnt) + ' ';
-    }
-    if (result.empty()) result = "нет купюр";
-    return result;
-}
-
 // ==================
 // Работа с БД
 // ==================
@@ -115,8 +79,8 @@ bool Account::dbRegister(Database& db, const std::string& name_, const std::stri
     password  = password_;
     registred = true;
 
-    init_money_bag();
-    dbSaveMoneyBag(db);
+    wallet.reset();
+    wallet.dbSave(db, db_id_);
     return true;
 }
 
@@ -148,7 +112,7 @@ bool Account::dbLogin(Database& db, const std::string& name_, const std::string&
         }
     }
 
-    dbLoadMoneyBag(db);
+    wallet.dbLoad(db, db_id_);
     return true;
 }
 
@@ -179,36 +143,11 @@ bool Account::dbUpdateBalance(Database& db, const std::string& card_num, long lo
 }
 
 bool Account::dbLoadMoneyBag(Database& db){
-    if (!db.ok() || db_id_ < 0) return false;
-
-    Database::Result res = db.exec(
-        "SELECT nominal, count FROM money_bag WHERE account_id = "
-        + std::to_string(db_id_) + ";");
-
-    if (!res.ok) return false;
-
-    // Нет записей (например, старый аккаунт) — сохраняем кошелёк по умолчанию.
-    if (res.empty()) return dbSaveMoneyBag(db);
-
-    for (const auto& row : res.rows) {
-        money_bag[std::stoi(row[0])] = std::stoi(row[1]);
-    }
-    return true;
+    return wallet.dbLoad(db, db_id_);
 }
 
 bool Account::dbSaveMoneyBag(Database& db){
-    if (!db.ok() || db_id_ < 0) return false;
-
-    std::string sql = "INSERT INTO money_bag(account_id, nominal, count) VALUES ";
-    size_t i = 0;
-    for (const auto& [nominal, cnt] : money_bag) {
-        if (i++) sql += ", ";
-        sql += "(" + std::to_string(db_id_) + ", "
-             + std::to_string(nominal) + ", " + std::to_string(cnt) + ")";
-    }
-    sql += " ON CONFLICT (account_id, nominal) DO UPDATE SET count = EXCLUDED.count;";
-
-    return db.exec(sql).ok;
+    return wallet.dbSave(db, db_id_);
 }
 
 bool Account::dbAddTransaction(Database& db, const std::string& card_num,
