@@ -1,16 +1,3 @@
-// Автоматические тесты симулятора банкомата.
-//
-// Покрывают функциональные сценарии T-01–T-12 (таблица 9 пояснительной
-// записки) и граничные случаи алгоритма выдачи купюр (таблица 10).
-//
-// Сборка: cmake --build build --target atm_tests
-// Запуск:  ctest --test-dir build -V   или   ./build/atm_tests
-//
-// Тесты, которым нужна PostgreSQL, пропускаются, если база недоступна.
-// Параметры подключения берутся из переменных ATM_DB_* (см. src/db.cpp).
-// Все тестовые аккаунты создаются с уникальными именами и удаляются после
-// завершения теста (ON DELETE CASCADE очищает карты, кошелёк и историю).
-
 #include <chrono>
 #include <cstddef>
 #include <exception>
@@ -31,10 +18,6 @@
 
 namespace {
 
-// ------------------------------------------------------------------
-// Минимальный тестовый каркас: CHECK / REQUIRE / SKIP
-// ------------------------------------------------------------------
-
 struct SkipTest : std::runtime_error {
     using std::runtime_error::runtime_error;
 };
@@ -43,10 +26,10 @@ struct TestFailure : std::runtime_error {
     using std::runtime_error::runtime_error;
 };
 
-std::string g_current;            // ID и название текущего теста
-int g_checks = 0;                 // всего проверок
-int g_failures = 0;               // всего проваленных проверок
-std::vector<std::string> g_messages;  // сообщения текущего теста
+std::string g_current;
+int g_checks = 0;
+int g_failures = 0;
+std::vector<std::string> g_messages;
 
 void checkImpl(bool ok, const std::string& text, const char* file, int line,
                bool fatal) {
@@ -75,11 +58,9 @@ void failImpl(const std::string& text, const char* file, int line) {
     checkImpl(false, text, file, line, true);
 }
 
-// CHECK фиксирует ошибку и продолжает тест.
 #define CHECK(condition) \
     checkImpl((condition), #condition, __FILE__, __LINE__, false)
 
-// REQUIRE фиксирует ошибку и прерывает тест.
 #define REQUIRE(condition) \
     checkImpl((condition), #condition, __FILE__, __LINE__, true)
 
@@ -88,19 +69,13 @@ void failImpl(const std::string& text, const char* file, int line) {
 
 #define FAIL(message) failImpl((message), __FILE__, __LINE__)
 
-// SKIP прерывает тест, если для него нет окружения (например, нет БД).
 #define SKIP(message) throw SkipTest(message)
-
-// ------------------------------------------------------------------
-// Подключение к PostgreSQL
-// ------------------------------------------------------------------
 
 std::unique_ptr<Database>& sharedDb() {
     static std::unique_ptr<Database> instance;
     return instance;
 }
 
-// Возвращает готовое соединение или пропускает тест, если БД недоступна.
 Database& requireDb() {
     static bool checked = false;
     static std::string error;
@@ -133,7 +108,6 @@ std::string uniqueName(const std::string& prefix) {
            std::to_string(++counter);
 }
 
-// Удаляет тестовый аккаунт вместе со связанными строками.
 struct AccountCleanup {
     Database& db;
     std::string name;
@@ -143,7 +117,6 @@ struct AccountCleanup {
     }
 };
 
-// Аккаунт с зарегистрированной картой для сценариев работы с банкоматом.
 class TestAccount {
 public:
     static constexpr const char* kPassword = "test-pass";
@@ -164,7 +137,7 @@ public:
     Card& card() { return card_; }
 
 private:
-    // Создаётся до регистрации, поэтому сработает и при исключении.
+
     struct Guard {
         Database& db;
         std::string name;
@@ -175,8 +148,7 @@ private:
     };
 
     void registerCard() {
-        // card_num содержит случайные цифры, поэтому возможна коллизия
-        // с уже существующей картой — пробуем несколько раз.
+
         for (int attempt = 0; attempt < 5; ++attempt) {
             std::string data = "12/30";
             std::string pin = kPin;
@@ -203,11 +175,6 @@ void loginAndInsert(ATM& atm, TestAccount& fixture) {
     REQUIRE(atm.checkCardInsert());
 }
 
-// ------------------------------------------------------------------
-// T-01 – T-12: функциональные тесты (таблица 9)
-// ------------------------------------------------------------------
-
-// T-01: регистрация нового логина.
 void testT01() {
     Database& db = requireDb();
     const std::string name = uniqueName("reg");
@@ -219,7 +186,6 @@ void testT01() {
     CHECK_EQ(account.GetName(), name);
 }
 
-// T-02: повторная регистрация того же логина отклоняется.
 void testT02() {
     Database& db = requireDb();
     const std::string name = uniqueName("dup");
@@ -233,7 +199,6 @@ void testT02() {
     CHECK(!second.isRegistred());
 }
 
-// T-03: вход с неверным паролем отклоняется.
 void testT03() {
     Database& db = requireDb();
     const std::string name = uniqueName("login");
@@ -251,7 +216,6 @@ void testT03() {
     CHECK_EQ(login.GetName(), name);
 }
 
-// T-04: регистрация карты и её загрузка при следующем входе.
 void testT04() {
     Database& db = requireDb();
     const std::string name = uniqueName("card");
@@ -292,7 +256,6 @@ void testT04() {
     }
 }
 
-// T-05: вставка карты с верным PIN-кодом.
 void testT05() {
     Database& db = requireDb();
     TestAccount fixture(db, "pin_ok");
@@ -304,7 +267,6 @@ void testT05() {
     CHECK_EQ(atm.getBalance(), 100LL);
 }
 
-// T-06: вставка карты с неверным PIN-кодом.
 void testT06() {
     Database& db = requireDb();
     TestAccount fixture(db, "pin_bad");
@@ -314,7 +276,6 @@ void testT06() {
     CHECK(!atm.checkCardInsert());
 }
 
-// T-07: пополнение на 1000 рублей.
 void testT07() {
     Database& db = requireDb();
     TestAccount fixture(db, "topup");
@@ -322,8 +283,6 @@ void testT07() {
     ATM atm;
     loginAndInsert(atm, fixture);
 
-    // Банкомат отклоняет ~5 % купюр, поэтому повторяем попытку,
-    // пока купюра не будет принята.
     long long accepted = 0;
     for (int attempt = 0; attempt < 200 && accepted == 0; ++attempt) {
         atm.put_money_transaction(1000);
@@ -335,10 +294,9 @@ void testT07() {
     CHECK_EQ(fixture.account().getWallet().count(1000), 4);
 
     std::string rejected;
-    atm.get_rejected_banknotes(rejected);  // очищаем состояние
+    atm.get_rejected_banknotes(rejected);
 }
 
-// T-08: снятие 150 рублей при достаточном балансе (100 + 50).
 void testT08() {
     Database& db = requireDb();
     TestAccount fixture(db, "withdraw150");
@@ -357,12 +315,10 @@ void testT08() {
     CHECK(dispensed.find("100x1") != std::string::npos);
     CHECK(dispensed.find("50x1") != std::string::npos);
 
-    // Выданные купюры попадают в кошелёк клиента.
     CHECK_EQ(fixture.account().getWallet().count(100), 6);
     CHECK_EQ(fixture.account().getWallet().count(50), 6);
 }
 
-// T-09: сумма 75 рублей отклоняется как некратная 50.
 void testT09() {
     Database& db = requireDb();
     TestAccount fixture(db, "amount75");
@@ -377,7 +333,6 @@ void testT09() {
     CHECK_EQ(fixture.card().chekBalance(), 1000LL);
 }
 
-// T-10: снятие суммы больше баланса карты.
 void testT10() {
     Database& db = requireDb();
     TestAccount fixture(db, "low_balance");
@@ -392,11 +347,9 @@ void testT10() {
     CHECK_EQ(fixture.card().chekBalance(), 100LL);
 }
 
-// T-11: снятие при нехватке купюр в кассе банкомата.
 void testT11() {
     Database& db = requireDb();
     TestAccount fixture(db, "no_cash");
-    // Касса по умолчанию содержит 4 425 000 рублей, баланс карты больше.
     fixture.card().push_request_tupup(5000000);
 
     ATM atm;
@@ -409,7 +362,6 @@ void testT11() {
     CHECK_EQ(fixture.card().chekBalance(), 5000000LL);
 }
 
-// T-12: история операций возвращается в обратном порядке.
 void testT12() {
     Database& db = requireDb();
     TestAccount fixture(db, "history");
@@ -422,8 +374,6 @@ void testT12() {
     REQUIRE(fixture.account().dbAddTransaction(db, card_num, "topup", 500,
                                                "третья операция"));
 
-    // Новый объект Account имитирует перезапуск приложения: история
-    // должна загружаться из базы, а не храниться в памяти.
     Account reloaded;
     REQUIRE(reloaded.dbLogin(db, fixture.name(), TestAccount::kPassword));
     const auto history = reloaded.getTransactionHistory(db);
@@ -438,10 +388,6 @@ void testT12() {
     CHECK_EQ(history[0].card_num, card_num);
     CHECK(!history[0].created_at.empty());
 }
-
-// ------------------------------------------------------------------
-// Таблица 10: граничные случаи алгоритма выдачи
-// ------------------------------------------------------------------
 
 std::map<int, int> pickNotes(const std::map<int, int>& supply, long long money,
                              bool& ok) {
@@ -463,7 +409,6 @@ long long notesTotal(const std::map<int, int>& notes) {
     return sum;
 }
 
-// A-01: 50 / 50×1 -> 50.
 void testA01() {
     bool ok = false;
     const auto notes = pickNotes({{50, 1}}, 50, ok);
@@ -475,7 +420,6 @@ void testA01() {
     CHECK_EQ(notes.at(50), 1);
 }
 
-// A-02: 150 / 100×1 + 50×1 -> 100 + 50.
 void testA02() {
     bool ok = false;
     const auto notes = pickNotes({{100, 1}, {50, 1}}, 150, ok);
@@ -487,10 +431,6 @@ void testA02() {
     CHECK_EQ(notes.at(50), 1);
 }
 
-// A-03: 300 / 200×1 + 50×6.
-// В таблице 10 как один из вариантов указан набор 50×6; алгоритм обходит
-// номиналы по убыванию и потому выбирает 200 + 50 + 50. Проверяем главное
-// свойство: решение существует, сумма верна, запас не превышен.
 void testA03() {
     bool ok = false;
     const auto notes = pickNotes({{200, 1}, {50, 6}}, 300, ok);
@@ -506,7 +446,6 @@ void testA03() {
     }
 }
 
-// A-04: 300 / 200×1 + 100×0 -> решения нет.
 void testA04() {
     bool ok = false;
     const auto notes = pickNotes({{200, 1}, {100, 0}}, 300, ok);
@@ -515,7 +454,6 @@ void testA04() {
     CHECK(notes.empty());
 }
 
-// A-05: 75 -> ошибка кратности.
 void testA05() {
     bool ok = false;
     const auto notes = pickNotes({{100, 10}}, 75, ok);
@@ -524,7 +462,6 @@ void testA05() {
     CHECK(notes.empty());
 }
 
-// A-06: 0 -> ошибка суммы.
 void testA06() {
     bool ok = false;
     const auto zero = pickNotes({{100, 10}}, 0, ok);
@@ -536,7 +473,6 @@ void testA06() {
     CHECK(negative.empty());
 }
 
-// A-07: 100 000 при недостатке купюр -> ошибка кассы.
 void testA07() {
     bool ok = false;
     const auto notes = pickNotes({{50, 10}}, 100000, ok);
@@ -545,7 +481,6 @@ void testA07() {
     CHECK(notes.empty());
 }
 
-// A-08: 5000 / 5000×1 -> 5000.
 void testA08() {
     bool ok = false;
     const auto notes = pickNotes({{5000, 1}}, 5000, ok);
@@ -556,17 +491,13 @@ void testA08() {
     CHECK_EQ(notes.at(5000), 1);
 }
 
-// ------------------------------------------------------------------
-// Запуск
-// ------------------------------------------------------------------
-
 struct TestCase {
     const char* id;
     const char* title;
     void (*run)();
 };
 
-}  // namespace
+}
 
 int main() {
     const std::vector<TestCase> tests = {
