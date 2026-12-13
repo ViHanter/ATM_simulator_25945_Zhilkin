@@ -1,0 +1,31 @@
+# PostgreSQL для ATM Simulator.
+#
+# Запуск:            docker compose up -d
+# Проверка статуса:  docker compose ps
+# Остановка:         docker compose down
+# Удалить и данные:  docker compose down -v
+#
+# Параметры совпадают со значениями по умолчанию в src/db.cpp:
+# 127.0.0.1:5432, база atm_db, пользователь atm, пароль atm.
+# Схему таблиц приложение создаёт само при первом запуске.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: atm_db
+      POSTGRES_USER: atm
+      POSTGRES_PASSWORD: atm
+    ports:
+      - "5432:5432"
+    volumes:
+      - atm_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atm -d atm_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  atm_pgdata:

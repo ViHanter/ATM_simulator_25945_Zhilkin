@@ -4,6 +4,7 @@
 
 namespace {
 
+// переменная окружения или значение по умолчанию
 const char* envOr(const char* name, const char* fallback) {
     const char* value = std::getenv(name);
     return (value && *value) ? value : fallback;
@@ -11,6 +12,7 @@ const char* envOr(const char* name, const char* fallback) {
 
 } // namespace
 
+// подключение по параметрам из окружения
 Database::Database() {
     const char* host     = envOr("ATM_DB_HOST", "127.0.0.1");
     const char* port     = envOr("ATM_DB_PORT", "5432");
@@ -24,6 +26,7 @@ Database::Database() {
     }
 }
 
+// закрытие соединения
 Database::~Database() {
     if (conn_) {
         PQfinish(conn_);
@@ -31,6 +34,7 @@ Database::~Database() {
     }
 }
 
+// выполнение запроса
 Database::Result Database::exec(const std::string& sql) {
     Result result;
     if (!conn_) {
@@ -69,6 +73,7 @@ Database::Result Database::exec(const std::string& sql) {
     return result;
 }
 
+// экранирование строки
 std::string Database::quote(const std::string& value) {
     if (!conn_) return "'" + value + "'";
 
@@ -82,46 +87,48 @@ std::string Database::quote(const std::string& value) {
     return result;
 }
 
+// создание схемы и справочных данных
 bool Database::ensureSchema() {
+    // таблицы: счета, банки, карты, кошельки, история, касса
     static const char* kSchema =
         "CREATE TABLE IF NOT EXISTS accounts ("
-        "  id       SERIAL PRIMARY KEY,"
-        "  name     TEXT NOT NULL UNIQUE,"
+        "  id SERIAL PRIMARY KEY,"
+        "  name TEXT NOT NULL UNIQUE,"
         "  password TEXT NOT NULL"
         ");"
         "CREATE TABLE IF NOT EXISTS bank ("
-        "  id      SERIAL PRIMARY KEY,"
-        "  name    TEXT NOT NULL UNIQUE,"
+        "  id SERIAL PRIMARY KEY,"
+        "  name TEXT NOT NULL UNIQUE,"
         "  balance BIGINT NOT NULL DEFAULT 0"
         ");"
         "CREATE TABLE IF NOT EXISTS cards ("
-        "  id         SERIAL PRIMARY KEY,"
+        "  id SERIAL PRIMARY KEY,"
         "  account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,"
-        "  card_num   TEXT NOT NULL UNIQUE,"
-        "  cvv        TEXT NOT NULL,"
-        "  data       TEXT NOT NULL,"
-        "  bank       TEXT REFERENCES bank(name),"
-        "  pin_code   TEXT NOT NULL DEFAULT '',"
-        "  balance    BIGINT NOT NULL DEFAULT 0"
+        "  card_num TEXT NOT NULL UNIQUE,"
+        "  cvv TEXT NOT NULL,"
+        "  data TEXT NOT NULL,"
+        "  bank TEXT REFERENCES bank(name),"
+        "  pin_code TEXT NOT NULL DEFAULT '',"
+        "  balance BIGINT NOT NULL DEFAULT 0"
         ");"
         "CREATE TABLE IF NOT EXISTS money_bag ("
         "  account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,"
-        "  nominal    INTEGER NOT NULL,"
-        "  count      INTEGER NOT NULL DEFAULT 0,"
+        "  nominal INTEGER NOT NULL,"
+        "  count INTEGER NOT NULL DEFAULT 0,"
         "  PRIMARY KEY (account_id, nominal)"
         ");"
         "CREATE TABLE IF NOT EXISTS transactions ("
-        "  id         SERIAL PRIMARY KEY,"
+        "  id SERIAL PRIMARY KEY,"
         "  account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,"
-        "  card_num   TEXT,"
-        "  type       TEXT NOT NULL,"
-        "  amount     BIGINT NOT NULL,"
-        "  detail     TEXT NOT NULL DEFAULT '',"
+        "  card_num TEXT,"
+        "  type TEXT NOT NULL,"
+        "  amount BIGINT NOT NULL,"
+        "  detail TEXT NOT NULL DEFAULT '',"
         "  created_at TIMESTAMPTZ NOT NULL DEFAULT now()"
         ");"
         "CREATE TABLE IF NOT EXISTS atm_money_bag ("
         "  nominal INTEGER PRIMARY KEY,"
-        "  count   INTEGER NOT NULL DEFAULT 0"
+        "  count INTEGER NOT NULL DEFAULT 0"
         ");"
         "INSERT INTO bank(name) VALUES ('RofloBank'),('SbeerBank'),('Tankoff'),('MusorBank')"
         " ON CONFLICT (name) DO NOTHING;"

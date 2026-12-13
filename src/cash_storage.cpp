@@ -4,17 +4,20 @@
 
 #include "db.h"
 
+// количество купюр данного номинала
 int CashStorage::count(int nominal) const {
     auto it = bills_.find(nominal);
     return it == bills_.end() ? 0 : it->second;
 }
 
+// добавление купюр
 void CashStorage::add(int nominal, int cnt) {
     if (cnt <= 0) return;
     if (!canAccept(nominal)) return;
     bills_[nominal] += cnt;
 }
 
+// изъятие купюр, если хватает
 bool CashStorage::take(int nominal, int cnt) {
     if (cnt <= 0) return false;
     int current = count(nominal);
@@ -23,6 +26,7 @@ bool CashStorage::take(int nominal, int cnt) {
     return true;
 }
 
+// общая сумма
 long long CashStorage::total() const {
     long long result = 0;
     for (const auto& [nominal, cnt] : bills_) {
@@ -31,6 +35,7 @@ long long CashStorage::total() const {
     return result;
 }
 
+// список купюр строкой
 std::string CashStorage::list() const {
     std::string result;
     for (const auto& [nominal, cnt] : bills_) {
@@ -40,6 +45,7 @@ std::string CashStorage::list() const {
     return result;
 }
 
+// подбор набора купюр под сумму (динамическое программирование)
 bool CashStorage::pick(long long money, std::map<int,int>& out) const {
     out.clear();
 
@@ -82,14 +88,17 @@ bool CashStorage::pick(long long money, std::map<int,int>& out) const {
     return true;
 }
 
+// по умолчанию любой положительный номинал
 bool CashStorage::canAccept(int nominal) const {
     return nominal > 0;
 }
 
+// кошелёк: стартовый набор
 Wallet::Wallet() {
     reset();
 }
 
+// сброс кошелька
 void Wallet::reset() {
     bills_.clear();
     bills_[50] = 5;
@@ -101,6 +110,7 @@ void Wallet::reset() {
     bills_[5000] = 5;
 }
 
+// загрузка кошелька из бд
 bool Wallet::dbLoad(Database& db, int account_id) {
     if (!db.ok() || account_id < 0) return false;
 
@@ -117,6 +127,7 @@ bool Wallet::dbLoad(Database& db, int account_id) {
     return true;
 }
 
+// сохранение кошелька в бд
 bool Wallet::dbSave(Database& db, int account_id) {
     if (!db.ok() || account_id < 0) return false;
 
@@ -132,6 +143,7 @@ bool Wallet::dbSave(Database& db, int account_id) {
     return db.exec(sql).ok;
 }
 
+// касса: стартовый запас
 AtmCashBox::AtmCashBox() {
     bills_[50] = 500;
     bills_[100] = 500;
@@ -142,6 +154,7 @@ AtmCashBox::AtmCashBox() {
     bills_[5000] = 500;
 }
 
+// загрузка кассы из бд
 bool AtmCashBox::dbLoad(Database& db) {
     if (!db.ok()) return false;
 
@@ -155,6 +168,7 @@ bool AtmCashBox::dbLoad(Database& db) {
     return true;
 }
 
+// сохранение кассы в бд
 bool AtmCashBox::dbSave(Database& db) {
     if (!db.ok()) return false;
 
@@ -169,6 +183,7 @@ bool AtmCashBox::dbSave(Database& db) {
     return db.exec(sql).ok;
 }
 
+// в кассе только известные номиналы
 bool AtmCashBox::canAccept(int nominal) const {
     return bills_.find(nominal) != bills_.end();
 }

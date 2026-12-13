@@ -3,6 +3,8 @@
 
 Account::Account(){}
 
+
+//очистка
 void Account::reset(){
     password.clear();
     name.clear();
@@ -11,6 +13,8 @@ void Account::reset(){
     db_id_ = -1;
     wallet.reset();
 }
+
+// регистрации карты, аккаунта
 void Account::regAccount(
     const std::string& name_,
     const std::string& password_) 
@@ -21,9 +25,18 @@ void Account::regAccount(
             registred = true;
         }
     }
+Card Account::regNewCard(BankName Bankname_,std::string& data_ ,std::string& pincode_){
+    Card new_card;
+    new_card.regCard(Bankname_,data_,pincode_);
+    return new_card;
+}
+
+// добавление карты
 void Account::addCard(Card& card){
     card_list[card.getCardNum()] = card;
 }
+
+// инфа
 void Account::printInfo(){
     std::cout << "Name: " << name << "\n"
             << "Card list: \n";
@@ -33,6 +46,8 @@ void Account::printInfo(){
         }
     } else std::cout << "WTH, u're looser, bruh.\n";
 }
+
+// геттеры
 std::string Account::GetName(){
     return name;
 }
@@ -53,16 +68,10 @@ std::string Account::getCard_list(){
     return result;
 }
 
-Card Account::regNewCard(BankName Bankname_,std::string& data_ ,std::string& pincode_){
-    Card new_card;
-    new_card.regCard(Bankname_,data_,pincode_);
-    return new_card;
-}
 
-// ==================
-// Работа с БД
-// ==================
 
+
+// работа с БД
 bool Account::dbRegister(Database& db, const std::string& name_, const std::string& password_){
     if (!db.ok()) return false;
 
@@ -74,9 +83,9 @@ bool Account::dbRegister(Database& db, const std::string& name_, const std::stri
     if (!res.ok || res.empty()) return false;
 
     card_list.clear();
-    db_id_    = std::stoi(res.scalar());
-    name      = name_;
-    password  = password_;
+    db_id_ = std::stoi(res.scalar());
+    name = name_;
+    password = password_;
     registred = true;
 
     wallet.reset();
@@ -94,9 +103,9 @@ bool Account::dbLogin(Database& db, const std::string& name_, const std::string&
     if (!acc.ok || acc.empty()) return false;
 
     reset();
-    db_id_    = std::stoi(acc.scalar());
-    name      = name_;
-    password  = password_;
+    db_id_ = std::stoi(acc.scalar());
+    name = name_;
+    password = password_;
     registred = true;
 
     Database::Result cards = db.exec(
@@ -180,10 +189,10 @@ std::vector<TransactionHistoryEntry> Account::getTransactionHistory(Database& db
     for (const auto& row : res.rows) {
         TransactionHistoryEntry entry;
         entry.created_at = row[0];
-        entry.type       = row[1];
-        entry.card_num   = row[2];
-        entry.amount     = row[3].empty() ? 0 : std::stoll(row[3]);
-        entry.detail     = row[4];
+        entry.type = row[1];
+        entry.card_num = row[2];
+        entry.amount = row[3].empty() ? 0 : std::stoll(row[3]);
+        entry.detail = row[4];
         result.push_back(std::move(entry));
     }
     return result;

@@ -1,11 +1,13 @@
 #include "card.h"
 
+// генератор случайных чисел
 std::mt19937& Card::rng() {
     static std::random_device rd;
     static std::mt19937 gen(rd());
     return gen;
 }
 
+// строка из случайных цифр
 std::string Card::generateDigits(int digitsCnt) {
     std::string result;
     std::uniform_int_distribution<int> dist_num(0, 9);
@@ -14,6 +16,7 @@ std::string Card::generateDigits(int digitsCnt) {
     return result;
 }
 
+// регистрация карты: префикс банка + 6 случайных цифр
 void Card::regCard(BankName           bank_,
                    const std::string& data_,
                    const std::string& pin_code_)
@@ -46,6 +49,8 @@ void Card::regCard(BankName           bank_,
     isRegistered = true;
     balance = 0;
 }
+
+// восстановление карты из бд
 void Card::restore(const std::string& card_num_,
                    const std::string& bank_name_,
                    const std::string& cvv_,
@@ -62,18 +67,21 @@ void Card::restore(const std::string& card_num_,
     isRegistered = true;
 }
 
+// инфа о карте
 std::string Card::getCardInfo() const {
     if (!isRegistered) return "Not registered.";
     std::string result = card_num + " | " + data + " | " + cvv;
     return result;
 }
 
+// пополнение баланса
 int Card::push_request_tupup(long long money){
     //TODO: мб шанс ошибки пополнения
     balance += money;
     return 0;
 }
 
+// снятие, если денег хватает
 void Card::withdrew(long long money){
     if (money > 0 && money <= balance) {
         balance -= money;

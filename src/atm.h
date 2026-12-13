@@ -20,41 +20,50 @@ std::string withdrawResultText(WithdrawResult result);
 
 class Database;
 
+// основной класс банкомата
 class ATM {
     private:
-        Account* account = nullptr;
+        // залогиненный аккаунт
+        Account* account = nullptr; 
+        // вставленная карточка
         Card* card = nullptr;
-
+        // купюры в банкомате
         AtmCashBox cashbox;
+
+        // мапы для транзакций
         std::map<int,int> transaction_map;
         std::map<int,int> transaction_error_map;
         std::map<int,int> dispensed_map;
     public:
         ATM();
 
+        // логин, вставка/забирание карты
         int insertCard(Card& card_, const std::string& pin_code_);
-        void eraseCard();
         void log(Account& account_, const std::string& pass);
-        bool checkCardInsert() const {return card != nullptr;}
+        void eraseCard();
 
+        // проверки
+        bool checkCardInsert() const {return card != nullptr;}
+        bool isLogged();
+
+        // геттеры
         long long getBalance();
         void getCard(Card &card_);
-        bool isLogged();
         std::string getStatus();
 
-        // Пополнение
+        // пополнение
         long long put_money_transaction(int type_money);
         void clear_transaction_map() {transaction_map.clear();}
         int get_banknote_cnt(int type_money);
         long long topup_account_transaction();
         void get_rejected_banknotes(std::string& rejected);
 
-        // Снятие
+        // снятие
         bool can_withdraw(long long money);
         WithdrawResult withdrew_transaction(long long money);
         void get_dispensed_banknotes(std::string& dispensed);
 
-        // ---- Работа с БД (касса банкомата) ----
+        // работа с бд
         bool dbLoadMoneyBag(Database& db);
         bool dbSaveMoneyBag(Database& db);
 };

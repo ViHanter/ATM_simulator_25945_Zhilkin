@@ -12,6 +12,11 @@ int ATM::insertCard(Card& card_, const std::string& pin_code_){
     card = &card_;
     return 0;
 }
+void ATM::log(Account& account_,const std::string& pass){
+    if (account_.checkPassword(pass)) {
+        account = &account_;
+    }
+}
 void ATM::eraseCard(){
     card = nullptr;
 }
@@ -26,11 +31,6 @@ void ATM::getCard(Card& card_){
     if (card) card_ = *card;
 }
 
-void ATM::log(Account& account_,const std::string& pass){
-    if (account_.checkPassword(pass)) {
-        account = &account_;
-    }
-}
 
 bool ATM::isLogged(){
     return account != nullptr && account->isRegistred();
@@ -46,7 +46,7 @@ std::string ATM::getStatus(){
     return result;
 }
 long long ATM::put_money_transaction(int type_money){
-    // купюра вставлена в приёмник, но ещё не проверена
+    // купюра вставлена в приёмник, но не проверена
     transaction_map[type_money]++;
     return type_money;
 }

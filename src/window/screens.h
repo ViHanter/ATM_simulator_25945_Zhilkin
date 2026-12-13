@@ -13,7 +13,7 @@ class AppScreen {
         virtual ftxui::Component renderer() const = 0;
 };
 
-// Экран 0: стартовое меню
+// экран 0: стартовое меню
 class StartMenuScreen : public AppScreen {
     public:
         explicit StartMenuScreen(AppContext& ctx);
@@ -30,7 +30,7 @@ class StartMenuScreen : public AppScreen {
         ftxui::Component renderer_;
 };
 
-// Экран 1: вход в систему
+// экран 1: вход в систему
 class LoginScreen : public AppScreen {
     public:
         explicit LoginScreen(AppContext& ctx);
@@ -46,7 +46,7 @@ class LoginScreen : public AppScreen {
         ftxui::Component renderer_;
 };
 
-// Экран 2: регистрация
+// экран 2: регистрация
 class RegisterScreen : public AppScreen {
     public:
         explicit RegisterScreen(AppContext& ctx);
@@ -64,7 +64,7 @@ class RegisterScreen : public AppScreen {
         ftxui::Component renderer_;
 };
 
-// Экран 3: информация
+// экран 3: информация
 class InformationScreen : public AppScreen {
     public:
         explicit InformationScreen(AppContext& ctx);
@@ -76,7 +76,7 @@ class InformationScreen : public AppScreen {
         ftxui::Component renderer_;
 };
 
-// Экран 4: главное меню банкомата
+// экран 4: главное меню банкомата
 class MainMenuScreen : public AppScreen {
     public:
         MainMenuScreen(AppContext& ctx, StartMenuScreen& start_menu_screen);
@@ -95,7 +95,7 @@ class MainMenuScreen : public AppScreen {
         ftxui::Component renderer_;
 };
 
-// Экран 5: регистрация карты
+// экран 5: регистрация карты
 class RegCardScreen : public AppScreen {
     public:
         explicit RegCardScreen(AppContext& ctx);
@@ -117,7 +117,7 @@ class RegCardScreen : public AppScreen {
         ftxui::Component renderer_;
 };
 
-// Экран 6: вставка карты
+// экран 6: вставка карты
 class CardInsertScreen : public AppScreen {
     public:
         explicit CardInsertScreen(AppContext& ctx);
@@ -137,7 +137,7 @@ class CardInsertScreen : public AppScreen {
         ftxui::Component renderer_;
 };
 
-// Экран 7: пополнение / снятие денег
+// экран 7: пополнение/снятие деняк
 class TopupWithdrawScreen : public AppScreen {
     public:
         explicit TopupWithdrawScreen(AppContext& ctx);
@@ -163,7 +163,7 @@ class TopupWithdrawScreen : public AppScreen {
         ftxui::Component renderer_;
 };
 
-// Экран 8: история операций
+// экран 8: история операций
 class HistoryScreen : public AppScreen {
     public:
         explicit HistoryScreen(AppContext& ctx);

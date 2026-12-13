@@ -10,6 +10,7 @@
 
 class Database;
 
+// структура для истории транзакций
 struct TransactionHistoryEntry {
     std::string created_at;
     std::string type;
@@ -18,8 +19,10 @@ struct TransactionHistoryEntry {
     std::string detail;
 };
 
+// класс для аккаунтов пользователей
 class Account{
     private:
+    // поля: пароль, список кард, имя, зарегестрирован ли,  "кошелек" + id
         std::string password;
         std::map<std::string,Card> card_list;
         std::string name;
@@ -29,17 +32,25 @@ class Account{
     
     public:
         Account();
-
+        
+        // регистрация аккаунта, карты
         void regAccount(
             const std::string& name_,
             const std::string& password_);
+        Card regNewCard(BankName Bankname_,std::string& data_ ,std::string& pincode_);
+            
+        // прикрепление карты
         void addCard(Card& card);
-        void printInfo();
-        bool checkPassword(const std::string& pass) const { return password == pass; }
-        std::string GetName();
-        bool isRegistred(){return registred;}
-        void reset();
 
+        // вывод инфо
+        void printInfo();
+
+        // проверка пароля, регистрации
+        bool checkPassword(const std::string& pass) const { return password == pass; }
+        bool isRegistred(){return registred;}
+        bool isCard_listNull() {return card_list.size() == 0;}
+
+        
         // работа с бд (psql)
         bool dbRegister(Database& db, const std::string& name_, const std::string& password_);
         bool dbLogin(Database& db, const std::string& name_, const std::string& password_);
@@ -48,16 +59,17 @@ class Account{
         bool dbLoadMoneyBag(Database& db);
         bool dbSaveMoneyBag(Database& db);
         bool dbAddTransaction(Database& db, const std::string& card_num,
-                              const std::string& type, long long amount,
-                              const std::string& detail);
-        std::vector<TransactionHistoryEntry> getTransactionHistory(Database& db);
+            const std::string& type, long long amount,
+            const std::string& detail);
+        // геттеры
 
+        std::vector<TransactionHistoryEntry> getTransactionHistory(Database& db);
+        std::string GetName();
         std::string getCard_list();
         const std::map<std::string,Card>& getCard_map();
         Card& getCard(const std::string& card_num) { return card_list.at(card_num); }
-        Card regNewCard(BankName Bankname_,std::string& data_ ,std::string& pincode_);
-        bool isCard_listNull() {return card_list.size() == 0;}
-
         Wallet& getWallet() { return wallet; }
         const Wallet& getWallet() const { return wallet; }
+            
+        void reset();
 };
