@@ -43,9 +43,9 @@ void Card::regCard(BankName           bank_,
     }
 
     card_num += generateDigits(6);
-    data      = data_;
-    cvv       = generateDigits(3);
-    pin_code  = pin_code_;
+    data = data_;
+    cvv = generateDigits(3);
+    pin_code = pin_code_;
     isRegistered = true;
     balance = 0;
 }
@@ -55,15 +55,15 @@ void Card::restore(const std::string& card_num_,
                    const std::string& bank_name_,
                    const std::string& cvv_,
                    const std::string& data_,
-                   long long          balance_,
+                   long long balance_,
                    const std::string& pin_code_)
 {
-    card_num     = card_num_;
-    bank_name    = bank_name_;
-    cvv          = cvv_;
-    data         = data_;
-    balance      = balance_;
-    pin_code     = pin_code_;
+    card_num = card_num_;
+    bank_name = bank_name_;
+    cvv = cvv_;
+    data = data_;
+    balance = balance_;
+    pin_code = pin_code_;
     isRegistered = true;
 }
 

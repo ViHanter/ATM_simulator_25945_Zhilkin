@@ -45,7 +45,7 @@ std::string CashStorage::list() const {
     return result;
 }
 
-// подбор набора купюр под сумму (динамическое программирование)
+// подбор набора купюр под сумму
 bool CashStorage::pick(long long money, std::map<int,int>& out) const {
     out.clear();
 
